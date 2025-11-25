@@ -1,0 +1,94 @@
+/* GSPL Custom Layout Styles */
+
+.gspl-custom-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 600px;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 搜索区域 */
+.gspl-search-section {
+  padding: 16px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+/* 内容区域 */
+.gspl-content-section {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 水平布局 (默认) */
+.gspl-custom-layout.horizontal .gspl-content-section {
+  flex-direction: row;
+}
+
+.gspl-custom-layout.horizontal .gspl-list-wrapper {
+  width: 380px;
+  min-width: 320px;
+  max-width: 450px;
+  border-right: 1px solid #e0e0e0;
+  overflow-y: auto;
+}
+
+.gspl-custom-layout.horizontal .gspl-map-wrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 垂直布局 */
+.gspl-custom-layout.vertical .gspl-content-section {
+  flex-direction: column;
+}
+
+.gspl-custom-layout.vertical .gspl-list-wrapper {
+  height: 300px;
+  border-bottom: 1px solid #e0e0e0;
+  overflow-y: auto;
+}
+
+.gspl-custom-layout.vertical .gspl-map-wrapper {
+  flex: 1;
+  min-height: 300px;
+}
+
+/* 列表和地图容器 */
+.gspl-list-wrapper,
+.gspl-map-wrapper {
+  height: 100%;
+}
+
+.gspl-list-wrapper gspl-result-list,
+.gspl-map-wrapper gspl-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .gspl-custom-layout.horizontal .gspl-content-section {
+    flex-direction: column;
+  }
+
+  .gspl-custom-layout.horizontal .gspl-list-wrapper {
+    width: 100%;
+    max-width: none;
+    height: 250px;
+    border-right: none;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .gspl-custom-layout.horizontal .gspl-map-wrapper {
+    min-height: 300px;
+  }
+}
+
