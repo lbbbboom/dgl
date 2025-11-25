@@ -1,26 +1,30 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DHL Service Point Locator - GSPL Integration</title>
 
-    <!-- Required: Base href for GSPL routing -->
-    <base href="/" />
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DHL Service Point Locator - GSPL Integration</title>
 
-    <!-- GSPL JS API v3 -->
-    <!-- ⚠️ Replace with your actual keys -->
-    <script src="https://locator.dhl.com/js-api-v3/gspl-js-api-v3.js?v=1.0.0&wsbKey=YOUR_WSB_KEY&gKey=YOUR_GOOGLE_KEY&bKey=YOUR_BING_KEY"></script>
+  <!-- Required: Base href for GSPL routing -->
+  <base href="/" />
 
-    <!-- GSPL Styles -->
-    <link rel="stylesheet" href="https://locator.dhl.com/js-api-v3/styles.css" />
+  <!-- GSPL JS API v3 -->
+  <!-- ⚠️ Replace with your actual keys -->
+  <script
+    src="https://locator.dhl.com/js-api-v3/gspl-js-api-v3.js?v=1.0.0&wsbKey=85cd600e-be39-4ef0-ac47-2b54b5e42f1d&gKey=YOUR_GOOGLE_KEY&bKey=YOUR_BING_KEY"></script>
 
-    <!-- Material Icons (Required for GSPL components) -->
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+  <!-- GSPL Styles -->
+  <link rel="stylesheet" href="https://locator.dhl.com/js-api-v3/styles.css" />
+
+  <!-- Material Icons (Required for GSPL components) -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
 </html>

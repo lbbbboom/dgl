@@ -13,24 +13,9 @@
   --dhl-border: #E0E0E0;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
-}
-
-/* Reset & Base */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
-  background: var(--dhl-light-gray);
-  color: var(--dhl-dark);
-  min-height: 100vh;
 }
 
 /* App Container */
@@ -38,6 +23,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  background: var(--dhl-light-gray);
 }
 
 /* ============================================
@@ -77,6 +63,7 @@ body {
   font-size: 1.25rem;
   font-weight: 600;
   color: var(--dhl-dark);
+  margin: 0;
 }
 
 /* View Switcher */
@@ -142,7 +129,6 @@ body {
   font-size: 0.875rem;
   background: var(--dhl-white);
   min-width: 180px;
-  transition: border-color 0.2s ease;
 }
 
 .config-item select:focus,
@@ -152,10 +138,6 @@ body {
   box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.2);
 }
 
-.config-item input::placeholder {
-  color: #B0B0B0;
-}
-
 /* ============================================
    Main Content
    ============================================ */
@@ -163,19 +145,25 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 24px;
-  max-width: 1600px;
-  margin: 0 auto;
-  width: 100%;
+  padding: 16px;
 }
 
-/* GSPL Container Override */
-.gspl-locator-container,
-.gspl-custom-layout {
+/* GSPL 容器 - 关键样式 */
+.gspl-locator-container {
   flex: 1;
+  background: var(--dhl-white);
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-md);
+  min-height: 600px;
+}
+
+/* 确保 gspl-result-page 填满容器 */
+.gspl-locator-container gspl-result-page {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 600px;
 }
 
 /* ============================================
@@ -209,22 +197,12 @@ body {
 /* ============================================
    Responsive
    ============================================ */
-@media (max-width: 1024px) {
-  .app-main {
-    padding: 16px;
-  }
-}
-
 @media (max-width: 768px) {
   .header-content {
     flex-direction: column;
     height: auto;
     padding: 12px 0;
     gap: 12px;
-  }
-
-  .logo h1 {
-    font-size: 1rem;
   }
 
   .config-panel {
@@ -246,7 +224,7 @@ body {
   }
 
   .app-main {
-    padding: 12px;
+    padding: 8px;
   }
 
   .status-bar {
@@ -254,30 +232,4 @@ body {
     gap: 8px;
     padding: 12px 16px;
   }
-}
-
-/* ============================================
-   GSPL Component Overrides
-   ============================================ */
-
-/* 确保 GSPL 组件撑满容器 */
-gspl-result-page,
-gspl-basic-search,
-gspl-advanced-search,
-gspl-map,
-gspl-result-list,
-gspl-point-detail {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* 地图最小高度 */
-gspl-map {
-  min-height: 400px;
-}
-
-/* 结果列表滚动 */
-gspl-result-list {
-  overflow-y: auto;
 }
