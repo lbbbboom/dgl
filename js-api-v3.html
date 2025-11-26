@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>JS API v3 test</title>
+
+  <!-- 
+    ==================== DHL 服务点定位器 JS API v3 ====================
+    这是 DHL Global Service Point Locator (GSPL) 的主脚本
+    
+    URL 参数说明:
+    - v=2.5.3.26: API 版本号
+    - labelless=true: 启用无标签模式
+    - gKey: Google Maps API 密钥 (用于地图显示)
+    - bKey: DHL 后端 API 密钥 (用于服务点数据查询)
+    - wsbKey: WebSocket 密钥 (用于实时通信)
+  -->
+  <script nonce="YRmCIn1mB0kD/dAIS/kFig==" type="text/javascript"
+    src="https://locator.dhl.com/js-api-v3/gspl-js-api-v3.js?v=2.5.3.26&labelless=true&gKey=AIzaSyChb1uogLOV3DpLvOax7SsoIwm45Vhn8pI&bKey=AlBAbB9CdvnLlX51Uh8dhuTLMnE5e_PUjdS6gwXylGRaLLfXelwsAi0rJQfEkIIC&wsbKey=85cd600e-be39-4ef0-ac47-2b54b5e42f1d"></script>
+
+  <!-- Material Icons 字体图标库 - 用于显示各种 UI 图标 -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined|Material+Icons+Round"
+    rel="stylesheet">
+
+  <!-- Adobe Typekit 字体服务 - 自定义字体 -->
+  <link href="https://use.typekit.net/oeg4hgb.css" rel="stylesheet">
+
+  <!-- DHL 定位器官方样式表 -->
+  <link href="https://locator.dhl.com/js-api-v3/styles.css" rel="stylesheet">
+
+  <!-- 本地自定义样式表 - 用于覆盖或扩展默认样式 -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body id="bodyHtml">
+  <!-- 
+    ==================== 页面结构 ====================
+    bootstrap-gspl: 使用 Bootstrap 框架的 GSPL 容器
+  -->
+  <div class="bootstrap-gspl">
+    <!-- 主容器: 全屏高度的流式布局容器 -->
+    <div id="cont" class="container-fluid vh-100">
+
+      <!-- 
+        基础搜索组件 
+        - 用于输入地址/邮编进行简单搜索
+      -->
+      <gspl-basic-search class="row"></gspl-basic-search>
+
+      <!-- 
+        高级搜索组件 
+        - enable_back="false": 禁用返回按钮
+        - isopen="false": 默认关闭状态
+        - 提供更多筛选条件(如服务类型、营业时间等)
+      -->
+      <gspl-advanced-search class="row" enable_back="false" isopen="false"></gspl-advanced-search>
+
+      <!-- 
+        搜索结果页面容器 
+        - 包含服务点列表和地图显示
+      -->
+      <div id="resultspage" class="col-12 h-100 px-0">
+        <!-- 
+          结果页面组件 
+          - 显示搜索到的 DHL 服务点列表
+          - 集成地图视图
+        -->
+        <gspl-result-page isopen="false" class="row h-100"></gspl-result-page>
+      </div>
+
+      <!-- 
+        路线指引组件 
+        - 显示从用户位置到选定服务点的导航路线
+      -->
+      <gspl-directions class="row" isopen="false"></gspl-directions>
+
+      <!-- 
+        打印组件 
+        - 用于打印服务点详情和路线信息
+      -->
+      <gspl-print class="row" isopen="false"></gspl-print>
+    </div>
+  </div>
+  <!-- 
+    ==================== 主要 JavaScript 逻辑 ====================
+    包含搜索、结果显示、路线导航等功能的初始化和事件处理
+  -->
+  <script nonce="YRmCIn1mB0kD/dAIS/kFig==">
+
+    /* ==================== GSPL 全局参数配置 ==================== */
+
+    // wsbKey 和 clientAppCode 的备注参数
+    //&wsbKey=85cd600e-be39-4ef0-ac47-2b54b5e42f1d
+    //&clientAppCode=gspl
+
+    // 启用路线数据编码 - 在URL中传递数据时进行编码
+    window.gspl.params.directionsEncodeData = true;
+
+    // 启用打印数据编码 - 打印功能的数据传递时进行编码
+    window.gspl.params.printEncodeData = true;
+
+    // 设置搜索结果显示的服务点数量上限为 20 个
+    window.gspl.params.servicePointResults = 20;
+
+    // 服务点状态过滤: 'A' = Active (仅显示活跃/营业中的服务点)
+    window.gspl.params.svpStatus = 'A';
+
+    // 隐藏返回按钮 (已注释)
+    //window.gspl.params.hide = 'back';
+
+
+    /* ==================== 基础搜索初始化函数 ==================== */
+    /**
+     * 初始化基础搜索组件的事件监听
+     * - onSearch: 用户执行搜索时触发
+     * - onAdvancedSearchClicked: 用户点击"高级搜索"时触发
+     */
+    function initSearch() {
+      var search = document.querySelector('gspl-basic-search');
+
+      // 监听搜索事件 - 当用户提交搜索时触发
+      search.addEventListener('onSearch', function (resultsEvent) {
+        var search = document.querySelector('gspl-basic-search');
+        search.close();      // 关闭搜索面板
+        showResults();       // 显示搜索结果
+      });
+
+      // 监听高级搜索点击事件 - 切换到高级搜索界面
+      search.addEventListener('onAdvancedSearchClicked', function (e) {
+        var search = document.querySelector('gspl-basic-search');
+        search.close();      // 关闭基础搜索
+        var aSearch = document.querySelector('gspl-advanced-search');
+        aSearch.open();      // 打开高级搜索
+      })
+    }
+
+
+    /* ==================== 高级搜索初始化函数 ==================== */
+    /**
+     * 初始化高级搜索组件的事件监听
+     * - onSearch: 用户在高级搜索中执行搜索时触发
+     * - onBack: 用户点击返回时触发,返回基础搜索
+     */
+    function initAdvancedSearch() {
+      var aSearch = document.querySelector('gspl-advanced-search');
+
+      // 监听高级搜索的搜索事件
+      aSearch.addEventListener('onSearch', function (resultsEvent) {
+        var aSearch = document.querySelector('gspl-advanced-search');
+        aSearch.close();     // 关闭高级搜索面板
+        showResults();       // 显示搜索结果
+      });
+
+      // 监听返回事件 - 从高级搜索返回到基础搜索
+      aSearch.addEventListener('onBack', function () {
+        var aSearch = document.querySelector('gspl-advanced-search');
+        aSearch.close();     // 关闭高级搜索
+        var search = document.querySelector('gspl-basic-search');
+        search.open();       // 打开基础搜索
+      });
+    }
+
+
+    /* ==================== 搜索结果初始化函数 ==================== */
+    /**
+     * 初始化搜索结果组件的事件监听
+     * 处理服务点选择、路线导航、打印等功能
+     */
+    function initResults() {
+      // 获取结果列表组件 (兼容两种组件类型)
+      var resultList = document.querySelector('gspl-result-list') || document.querySelector('gspl-result-page');
+
+      // 监听结果页面的搜索事件 (用户在结果页面重新搜索)
+      resultList.addEventListener('onSearch', function (resultsEvent) {
+        console.log('onSearch', resultsEvent);
+      });
+
+      // 监听服务点选择事件 - 用户点击某个服务点时触发
+      resultList.addEventListener('onServicePointSelected', function (servicePoint) {
+        console.log('onServicePointSelected - resultList ', servicePoint);
+        // 可在此处理选中的服务点数据,如显示详情、保存选择等
+      });
+
+      // 监听路线导航事件 - 用户点击"获取路线"时触发
+      resultList.addEventListener('onDirections', function (event) {
+        console.log('onDirections', event);
+
+        // 响应式处理: 根据屏幕宽度决定显示方式
+        if (window.innerWidth <= 768) {
+          // 移动端处理 (768px 以下)
+          // 注释的代码: 在当前页面内显示路线
+          //document.querySelector('#results-composite').append(document.createElement('gspl-result-page'));
+        } else {
+          // 桌面端处理: 在新窗口打开路线页面
+          // 注释的代码: 在当前页面内嵌显示路线
+          //var resultList = document.querySelector('gspl-result-page');
+          //resultList.close();
+          //var map = document.querySelector('gspl-map');
+          //map.close();
+          //document.querySelector('#resultspage').style.display = 'none';
+          //var directions = document.querySelector('gspl-directions');
+          //directions.open();
+
+          // 当前实现: 在新标签页打开路线页面,通过 URL 参数传递编码后的数据
+          window.open(window.location.protocol + '//' + window.location.host + '/js-api-v3/directions.html?data=' + event.detail, '_blank');
+        }
+      });
+
+      // 监听打印事件 - 用户点击"打印"时触发
+      resultList.addEventListener('onPrint', function (event) {
+        console.log('onPrint', event);
+
+        // 响应式处理: 根据屏幕宽度决定显示方式
+        if (window.innerWidth <= 768) {
+          // 移动端处理
+          //document.querySelector('#results-composite').append(document.createElement('gspl-result-page'));
+        } else {
+          // 桌面端处理: 在新窗口打开打印页面
+          // 注释的代码: 本地开发环境
+          //window.open('http://localhost:8180/js-api-v3/print.html?data=' + event.detail,'_blank');
+
+          // 当前实现: 在新标签页打开打印页面
+          window.open(window.location.protocol + '//' + window.location.host + '/js-api-v3/print.html?data=' + event.detail, '_blank');
+        }
+      });
+
+      // 监听网页链接点击事件 - 用户点击服务点的网站链接时触发
+      resultList.addEventListener('onWebLink', function (event) {
+        console.log('onWebLink', event);
+        // 可在此处理外部链接跳转逻辑
+      });
+
+      // 监听查找活跃服务点事件 - 用于动态加载更多服务点
+      resultList.addEventListener('onFindActiveServicePoints', function (event) {
+        console.log('onFindActiveServicePoints', event);
+        // 可在此处理加载更多服务点的逻辑
+      });
+    }
+
+
+    /* ==================== 地图初始化函数 ==================== */
+    /**
+     * 初始化地图组件的事件监听
+     * 注意: 当前未启用 (initMap() 调用被注释)
+     */
+    function initMap() {
+      var map = document.querySelector('gspl-map');
+
+      // 监听地图上的服务点选择事件
+      map.addEventListener('onServicePointSelected', function (servicePoint) {
+        console.log('onServicePointSelected - map ', servicePoint);
+        // 处理用户在地图上点击服务点标记的事件
+      });
+
+      // 监听地图平移或缩放事件
+      map.addEventListener('onPanOrZoom', function (resultsEvent) {
+        console.log('onPanOrZoom', resultsEvent);
+        // 可在此处理地图视图变化后的逻辑,如加载新区域的服务点
+      });
+    }
+
+
+    /* ==================== 显示结果函数 ==================== */
+    /**
+     * 根据设备屏幕宽度显示搜索结果页面
+     * - 移动端 (<=768px): 打开结果页面
+     * - 桌面端 (>768px): 打开结果页面
+     */
+    function showResults() {
+      if (window.innerWidth <= 768) {
+        // 移动端: 直接打开结果页面
+        //document.querySelector('#resultspage').style.display = 'flex';
+        var resultPage = document.querySelector('gspl-result-page');
+        resultPage.open();
+      } else {
+        // 桌面端: 打开结果页面 (可添加额外的布局调整)
+        //document.getElementById("cont").style.paddingLeft = "0px";
+        //document.getElementById("cont").style.paddingRight = "0px";
+        var resultPage = document.querySelector('gspl-result-page');
+        resultPage.open();
+      }
+    }
+
+
+    /* ==================== 初始化执行 ==================== */
+    // 初始化基础搜索组件
+    initSearch();
+
+    // 初始化高级搜索组件
+    initAdvancedSearch();
+
+    // 初始化搜索结果组件
+    initResults();
+
+    // 地图初始化 (当前未启用 - 如需使用地图功能请取消注释)
+    //initMap();
+
+  </script>
+  <!-- 
+    ==================== 依赖脚本加载 ==================== 
+    以下脚本通常由 Angular/Webpack 构建生成
+  -->
+
+  <!-- Angular 运行时核心脚本 - defer 表示延迟加载,在 DOM 解析完成后执行 -->
+  <script src="runtime.js" defer></script>
+
+  <!-- ES5 兼容性 polyfill - nomodule 表示仅在不支持 ES6 模块的旧浏览器中加载 -->
+  <script src="polyfills-es5.js" nomodule></script>
+
+  <!-- 现代浏览器 polyfill - 提供缺失的 Web API 支持 -->
+  <script src="polyfills.js" defer></script>
+
+  <!-- 第三方库和全局脚本 -->
+  <script src="scripts.js" defer></script>
+
+  <!-- 应用主入口脚本 - 包含编译后的业务逻辑 -->
+  <script src="main.js" defer></script>
+</body>
+
+</html>
